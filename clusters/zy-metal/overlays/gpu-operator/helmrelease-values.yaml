@@ -11,23 +11,11 @@ spec:
       enabled: true # explicit, matches chart default — the one option requested
       version: "615.71.09" # requires chart >= v26.7.1
     devicePlugin:
-      # Time-slicing test (work/nai-gpu-timeslicing-test): device plugin back on, each L40 advertised 2x.
-      # DRA driver GPU resources are off in overlays/nvidia-dra-driver; both must not serve the node.
+      # Device plugin serves whole GPUs (no sharing). DRA driver GPU resources are off in
+      # overlays/nvidia-dra-driver; both must not serve the node.
+      # Time-slicing was tried and removed: with any shared replica the plugin drops topology-aware
+      # allocation, so TP>1 vLLM pods can straddle sockets (zy-ops work/nai-gpu-timeslicing-test).
       enabled: true
-      config:
-        create: true
-        name: time-slicing-config
-        default: any
-        data:
-          any: |-
-            version: v1
-            flags:
-              migStrategy: none
-            sharing:
-              timeSlicing:
-                resources:
-                - name: nvidia.com/gpu
-                  replicas: 2
     toolkit:
       env:
         # Read the on-disk containerd config instead of `containerd config dump`, so the
