@@ -11,9 +11,23 @@ spec:
       enabled: true # explicit, matches chart default — the one option requested
       version: "615.71.09" # requires chart >= v26.7.1
     devicePlugin:
-      # TEMP DRA test: the standalone DRA driver (overlays/nvidia-dra-driver) serves the GPUs instead.
-      # Device plugin and DRA driver must not both serve the same node. Revert this commit to undo.
-      enabled: false
+      # Time-slicing test (work/nai-gpu-timeslicing-test): device plugin back on, each L40 advertised 2x.
+      # DRA driver GPU resources are off in overlays/nvidia-dra-driver; both must not serve the node.
+      enabled: true
+      config:
+        create: true
+        name: time-slicing-config
+        default: any
+        data:
+          any: |-
+            version: v1
+            flags:
+              migStrategy: none
+            sharing:
+              timeSlicing:
+                resources:
+                - name: nvidia.com/gpu
+                  replicas: 2
     toolkit:
       env:
         # Read the on-disk containerd config instead of `containerd config dump`, so the

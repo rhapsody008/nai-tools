@@ -6,15 +6,15 @@ metadata:
 spec:
   values:
     nvidiaDriverRoot: /run/nvidia/driver # gpu-operator driver container; no driver on the Kairos host
-    gpuResourcesEnabledOverride: true # device plugin is off in overlays/gpu-operator
-    # TEMP T4a: memory consumable shares, value only (gate comes in T4b). Revert to undo.
+    gpuResourcesEnabledOverride: false # device plugin serves GPUs again (time-slicing test, overlays/gpu-operator)
+    # TEMP T4a: memory consumable shares, value only (gate comes in T4b). Inert while resources.gpus is off.
     consumableShares: "memory"
     # TEMP T4b: the driver refuses --consumable-shares without this gate ("requires feature gate ConsumableShares"). Revert to undo.
     featureGates:
       ConsumableShares: true
     resources:
       gpus:
-        enabled: true
+        enabled: false # was true; DRA no longer serves GPUs, so deviceclass gpu.nvidia.com goes away
       computeDomains:
         enabled: false # no multi-node NVLink on the L40 node
     webhook:
